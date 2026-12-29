@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em alta</title>
+<style>
+body{font-family:sans-serif;max-width:600px;margin:auto;padding:16px;background:#111;color:#eee}
+a{color:#7cf;text-decoration:none}
+li{padding:8px 0;border-bottom:1px solid #333}
+</style>
+</head>
+<body>
+<h1>Em alta agora</h1>
+<ol id="lista"><li>Carregando...</li></ol>
+<script>
+const d = new Date(Date.now() - 86400000);
+const p = n => String(n).padStart(2, '0');
+const url = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/top/pt.wikipedia/all-access/'
+  + d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate());
+fetch(url).then(r => r.json()).then(j => {
+  const ignorar = ['Wikipédia:Página_principal', 'Especial:Pesquisar'];
+  const itens = j.items[0].articles.filter(a => !ignorar.includes(a.article)).slice(0, 20);
+  document.getElementById('lista').innerHTML = itens.map(a =>
+    '<li><a href="https://pt.wikipedia.org/wiki/' + a.article + '">' + a.article.replace(/_/g, ' ') + '</a></li>'
+  ).join('');
+});
+</script>
+</body>
+</html>
